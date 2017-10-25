@@ -44,7 +44,7 @@ I won’t cover every detail related to running SignalR in a Windows Form App.  
 ```
 
 Everything is pulled together in the form using the Start / Stop button event handlers.
-## Form1.cs
+## [Form1.cs](https://github.com/aic3/KinectFollow/blob/master/KinectMonitor/Form1.cs)
 ```cs
 using KinectMonitor.Services;
 using Microsoft.AspNet.SignalR.Client;
@@ -77,14 +77,6 @@ namespace KinectMonitor
 
         
 
-        public void StopMonitor()
-        {
-            if (this._monitor != null)
-            {
-                this._monitor.Stop();
-            }
-        }
-
         public void StartServer()
         {
             if (this._server == null)
@@ -93,15 +85,6 @@ namespace KinectMonitor
             }
 
             this._server.Start();
-        }
-
-        public void StopServer()
-        {
-            if(this._server != null)
-            {
-                this._server.Stop();
-                this._server = null;
-            }
         }
 
         private async void StartHubConnection()
@@ -129,37 +112,6 @@ namespace KinectMonitor
                 {
                     this.Log(String.Format( "Error attmpting to connect to SignalR host [{0}]. The message is: {1}", this._hostUri, ex.ToString()));
                 }
-            }
-        }
-
-        private void StopHubConnection()
-        {
-            if(this._hubConnection != null)
-            {
-                this._hubConnection.Stop();
-                this._hubConnection.Dispose();
-                this._hubConnection = null;
-            }
-        }
-
-        public void Log(string message)
-        {
-            this.Log(message, DateTime.Now);
-        }
-
-        public void Log(string message, DateTime time)
-        {
-            String text = "";
-            text = String.Format("\r\n{0} - {1}", time.ToString("yyyy.MM.dd HH:mm:ss.fff"), message);
-
-            // ref: https://stackoverflow.com/questions/142003/cross-thread-operation-not-valid-control-accessed-from-a-thread-other-than-the
-            if (this._debug.InvokeRequired)
-            {
-                this._debug.Invoke(new MethodInvoker(delegate { this._debug.AppendText(text); }));
-            }
-            else
-            {
-                this._debug.AppendText(text);
             }
         }
 
@@ -205,11 +157,7 @@ To finish it all up I created a script that instantiates an instance of the Sign
 
 ## SignalRClient.cs
 ```cs
-using SignalR.Client._20.Hubs;
-using System;
-using System.Collections.Generic;
-using UnityEngine;
- 
+
 // ref: https://github.com/jenyayel/SignalR.Client.20 
 public class SignalRClient : MonoBehaviour {
     private int _floatDirection = 1;
@@ -287,7 +235,6 @@ public class SignalRClient : MonoBehaviour {
     void Update () {
         List<ulong> oldKeys = new List<ulong>();
         ulong trackingid = 0;
-        //List<ulong> keys = new List<ulong>();
         DateTime firstTracked = DateTime.MaxValue;
 
         // remove people we havent seen within the tracking interva
@@ -297,7 +244,7 @@ public class SignalRClient : MonoBehaviour {
             {
                 oldKeys.Add(key);
                 GameManager.Destroy(this.HeadTracker[key].item);
-                //this.HeadTracker.Remove(key);                
+     
             }
         }
 
@@ -354,57 +301,12 @@ public class SignalRClient : MonoBehaviour {
             this._watcher.transform.position = new Vector3(this._watcher.transform.position.x, this._watcher.transform.position.y + (float)(this._floatDirection * .005), this._watcher.transform.position.z);
         }
 
-        
-        
-            
-       
-        
+
     }
 
-    public static void Log(string message)
-    {
-        Log(message, DateTime.Now);
-    }
 
-    public static void Log(string message, DateTime time)
-    {
-        string text = String.Format("{0}: {1}", time.ToString("yyyy.MM.dd HH:mm:ss.fff"), message);
-        Debug.Log(text);
-    }
-
-    internal Dictionary<ulong, Tracker> HeadTracker
-    {
-        get
-        {
-            lock(this)
-            {
-                if(this._tracker == null)
-                {
-                    this._tracker = new Dictionary<ulong, Tracker>();
-                }
-            }
-
-            return this._tracker;
-        }
-    }
 }
 
-[System.Serializable]
-internal class HeadTrackingMsg
-{
-    public ulong Person;
-    public float X;
-    public float Y;
-    public float Z;
-}
-
-internal class Tracker
-{
-    public DateTime tracked;
-    public DateTime time;
-    public GameObject item;
-    public HeadTrackingMsg person;
-}
 ```
 
 To get everything up and running first you need to start the notification service via the Windows form app.  Once you see the service has started fire up your unity application in full screen mode on your projector.  Then strategically place your Kinect senor underneath your display and you’re ready to go.  As people start to walk by the watcher will go into alert mode and follow them as they pass the display.  There are a loads of additional options you could add to change and or enhance the project such as setting some ghastly animations in the background or having multiple 3d models interact with the person passing the display.  So, feel free to grab the source code and make a creepy window display of your own.
