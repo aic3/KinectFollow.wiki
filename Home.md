@@ -12,7 +12,7 @@ With this goal in mid I started conceptually piece together a solution that woul
 If I were building a production environment to consume and broadcast these events on a larger scale I would separate my Kinect detection ad SignalR management layers into different projects.  But since this is just for me to play around with for a weekend or so I decided to keep them in the same project, so don’t judge me.  Or if it makes you feel better go ahead and judge I don’t care.  Step one was to build my monitor class and have it fire off a delegate function when we found the head tracking joint in the BodyFrame stream.  Then, I decided to pass a HeadTrackingNotification as a parameter to the delegate function to allow anything subscribed to it to receive the notification when we detected a person.   
 
 ## HeadTrackingNotification.cs
-```
+```cs
 namespace KinectMonitor.Services
 {
     public class HeadTrackingNotification
@@ -31,7 +31,7 @@ namespace KinectMonitor.Services
 I won’t cover every detail related to running SignalR in a Windows Form App.  If you want to go more in depth I’ll refer you to this post: [Using SignalR in WinForms and WPF](https://code.msdn.microsoft.com/Using-SignalR-in-WinForms-f1ec847b/view/SourceCode#content).  To notify clients that a head tracking event has a head tracking event has occurred I went with a simple SignalR hub. 
 
 ## BodyHub.cs
-```
+```cs
 using Microsoft.AspNet.SignalR;
 using System.Threading.Tasks;
 
@@ -60,7 +60,7 @@ namespace KinectMonitor.Services
 
 Everything is pulled together in the form using the Start / Stop button event handlers.
 ## Form1.cs
-```
+```cs
 using KinectMonitor.Services;
 using Microsoft.AspNet.SignalR.Client;
 using System;
@@ -232,8 +232,8 @@ To visualize the tracker, I decided to go with a free version of [Houdon’s Eco
 
 To finish it all up I created a script that instantiates an instance of the SignalR client and exposes several public properties that tie to the head and lights.  I also added a few that allow you to exaggerate the movement of the watcher on the X and Y axis.  This may help in selling the effect a bit more if the movement isn’t pronounced enough.  Another point to remember is that the Kinect can fire events for up to six bodies but in this case, I only wanted to track one.  I decided to accomplish this by only tracking the first person seen by the device and then locking on to another person only if I have not seen my tracking source for a specified interval.  Two seconds seemed to work out well for my scenario but just in case I wanted to change it I made it a configurable variable on the client.  Once the script was ready I attached to an empty object created on the scene and assigned the items in my scene to it.
 
-##SignalRClient.cs
-```
+## SignalRClient.cs
+```cs
 using SignalR.Client._20.Hubs;
 using System;
 using System.Collections.Generic;
