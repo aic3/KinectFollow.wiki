@@ -32,21 +32,15 @@ I won’t cover every detail related to running SignalR in a Windows Form App.  
 
 ## BodyHub.cs
 ```cs
-using Microsoft.AspNet.SignalR;
-using System.Threading.Tasks;
 
-namespace KinectMonitor.Services
-{
     public class BodyHub: Hub
-    {
-//...        
+    {    
         public void SendHeadTracking(HeadTrackingNotification notification)
         {
             this.Clients.All.headTracked(notification);
         }
-//....
     }
-}
+
 ```
 
 Everything is pulled together in the form using the Start / Stop button event handlers.
@@ -68,11 +62,6 @@ namespace KinectMonitor
         private IHubProxy _hubProxy = null;
         private HubConnection _hubConnection = null;
         private string _clienName = Environment.MachineName + "_0";
-
-        public Form1()
-        {
-            InitializeComponent();
-        }
 
         public void StartMonitor()
         {
@@ -186,11 +175,6 @@ namespace KinectMonitor
                 this.Log("No proxy found!");
             }
         }
-        
-        private void _run_Click(object sender, EventArgs e)
-        {
-            this._hubProxy.Invoke("SendHeadTracking", new HeadTrackingNotification() { Person = 1, X = 0.1f, Y = 0.2f, Z = 0.3f  });
-        }
 
         private void _start_Click(object sender, EventArgs e)
         {
@@ -206,10 +190,6 @@ namespace KinectMonitor
             this.StopServer();
         }
 
-        private void Form1_Load(object sender, EventArgs e)
-        {
-
-        }
     }
 }
 ```
