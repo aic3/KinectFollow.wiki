@@ -12,16 +12,17 @@ With this goal in mid I started conceptually piece together a solution that woul
 If I were building a production environment to consume and broadcast these events on a larger scale I would separate my Kinect detection ad SignalR management layers into different projects.  But since this is just for me to play around with for a weekend or so I decided to keep them in the same project, so don’t judge me.  Or if it makes you feel better go ahead and judge I don’t care.  Step one was to build my monitor class and have it fire off a delegate function when we found the head tracking joint in the BodyFrame stream.  Then, I decided to pass a HeadTrackingNotification as a parameter to the delegate function to allow anything subscribed to it to receive the notification when we detected a person.   
 
 ## HeadTrackingNotification.cs
-    `namespace KinectMonitor.Services`
-`{`
-    `public class HeadTrackingNotification`
-    `{`
-        `public ulong Person { get; set; }`
-        `public float X { get; set; }`
-        `public float Y { get; set; }`
-        `public float Z { get; set; }`
-    `}`
-`}`
+        `namespace KinectMonitor.Services`
+        `{`
+            `public class HeadTrackingNotification`
+            `{`
+                `public ulong Person { get; set; }`
+                `public float X { get; set; }`
+                `public float Y { get; set; }`
+                `public float Z { get; set; }`
+            `}`
+        `}`
+
 
 # SignalR Server
 I won’t cover every detail related to running SignalR in a Windows Form App.  If you want to go more in depth I’ll refer you to this post: [Using SignalR in WinForms and WPF](https://code.msdn.microsoft.com/Using-SignalR-in-WinForms-f1ec847b/view/SourceCode#content).  To notify clients that a head tracking event has a head tracking event has occurred I went with a simple SignalR hub. 
