@@ -31,193 +31,197 @@ namespace KinectMonitor.Services
 I won’t cover every detail related to running SignalR in a Windows Form App.  If you want to go more in depth I’ll refer you to this post: [Using SignalR in WinForms and WPF](https://code.msdn.microsoft.com/Using-SignalR-in-WinForms-f1ec847b/view/SourceCode#content).  To notify clients that a head tracking event has a head tracking event has occurred I went with a simple SignalR hub. 
 
 ## BodyHub.cs
-`using Microsoft.AspNet.SignalR;`
-`using System.Threading.Tasks;`
+```
+using Microsoft.AspNet.SignalR;
+using System.Threading.Tasks;
 
-`namespace KinectMonitor.Services`
-`{`
-    `public class BodyHub: Hub`
-    `{`
+namespace KinectMonitor.Services
+{
+    public class BodyHub: Hub
+    {
         
-        `public void SendHeadTracking(HeadTrackingNotification notification)`
-        `{`
-            `this.Clients.All.headTracked(notification);`
-        `}`
+        public void SendHeadTracking(HeadTrackingNotification notification)
+        {
+            this.Clients.All.headTracked(notification);
+        }
 
-        `public override Task OnConnected()`
-        `{`
-            `return base.OnConnected();`
-        `}`
+        public override Task OnConnected()
+        {
+            return base.OnConnected();
+        }
 
-        `public override Task OnDisconnected(bool stopCalled)`
-        `{`
-            `return base.OnDisconnected(stopCalled);`
-        `}`
-    `}`
-`}`
+        public override Task OnDisconnected(bool stopCalled)
+        {
+            return base.OnDisconnected(stopCalled);
+        }
+    }
+}
+```
 
 Everything is pulled together in the form using the Start / Stop button event handlers.
 ## Form1.cs
-`using KinectMonitor.Services;`
-`using Microsoft.AspNet.SignalR.Client;`
-`using System;`
-`using System.Windows.Forms;`
+```
+using KinectMonitor.Services;
+using Microsoft.AspNet.SignalR.Client;
+using System;
+using System.Windows.Forms;
 
-`namespace KinectMonitor`
-`{`
-    `public partial class Form1 : Form`
-    `{`
+namespace KinectMonitor
+{
+    public partial class Form1 : Form
+    {
 
-        `private Monitor _monitor = null;`
-        `private SignalRServer _server = null;`
-        `private string _hostUri = "http://localhost:8080";`
-        `private IHubProxy _hubProxy = null;`
-        `private HubConnection _hubConnection = null;`
-        `private string _clienName = Environment.MachineName + "_0";`
+        private Monitor _monitor = null;
+        private SignalRServer _server = null;
+        private string _hostUri = "http://localhost:8080";
+        private IHubProxy _hubProxy = null;
+        private HubConnection _hubConnection = null;
+        private string _clienName = Environment.MachineName + "_0";
 
-        `public Form1()`
-        `{`
-            `InitializeComponent();`
-        `}`
+        public Form1()
+        {
+            InitializeComponent();
+        }
 
-        `public void StartMonitor()`
-        `{`
-            `if(this._monitor == null)`
-            `{`
-                `this._monitor = new Monitor();`
+        public void StartMonitor()
+        {
+            if(this._monitor == null)
+            {
+                this._monitor = new Monitor();
                 
-                `this._monitor.HeadTracked += _monitor_HeadTracked;`
-            `}`
+                this._monitor.HeadTracked += _monitor_HeadTracked;
+            }
 
-            `this._monitor.Start(0);`
-        `}`
+            this._monitor.Start(0);
+        }
 
         
 
-        `public void StopMonitor()`
-        `{`
-            `if (this._monitor != null)`
-            `{`
-                `this._monitor.Stop();`
-            `}`
-        `}`
+        public void StopMonitor()
+        {
+            if (this._monitor != null)
+            {
+                this._monitor.Stop();
+            }
+        }
 
-        `public void StartServer()`
-        `{`
-            `if (this._server == null)`
-            `{`
-                `this._server = new SignalRServer(this._hostUri);`
-            `}`
+        public void StartServer()
+        {
+            if (this._server == null)
+            {
+                this._server = new SignalRServer(this._hostUri);
+            }
 
-            `this._server.Start();`
-        `}`
+            this._server.Start();
+        }
 
-        `public void StopServer()`
-        `{`
-            `if(this._server != null)`
-            `{`
-                `this._server.Stop();`
-                `this._server = null;`
-            `}`
-        `}`
+        public void StopServer()
+        {
+            if(this._server != null)
+            {
+                this._server.Stop();
+                this._server = null;
+            }
+        }
 
-        `private async void StartHubConnection()`
-        `{`
-            `if(this._hubConnection == null)`
-            `{`
-                `this._hubConnection = new HubConnection(this._hostUri);`
-                `this._hubProxy = this._hubConnection.CreateHubProxy("BodyHub");`
+        private async void StartHubConnection()
+        {
+            if(this._hubConnection == null)
+            {
+                this._hubConnection = new HubConnection(this._hostUri);
+                this._hubProxy = this._hubConnection.CreateHubProxy("BodyHub");
 
-                `// register the hub proxy`
-                `this._hubProxy.On<string, string>("addMessage", (name, message) => {`
-                    `this.Log(String.Format("Message received: {0}", message));`
-                `});`
+                // register the hub proxy
+                this._hubProxy.On<string, string>("addMessage", (name, message) => {
+                    this.Log(String.Format("Message received: {0}", message));
+                });
 
-                `this._hubProxy.On<HeadTrackingNotification>("headTracked", (notification) => {`
-                    `this.Log(String.Format("Head tracking received: {0}, {1}, {2}, {3}", notification.Person, notification.X, notification.Y, notification.Z));`
-                `});`
+                this._hubProxy.On<HeadTrackingNotification>("headTracked", (notification) => {
+                    this.Log(String.Format("Head tracking received: {0}, {1}, {2}, {3}", notification.Person, notification.X, notification.Y, notification.Z));
+                });
 
-                `try`
-                `{`
-                    `await this._hubConnection.Start();`
-                    `this.Log("Connected to SignalR host");`
-                `}`
-                `catch (Exception ex)`
-                `{`
-                    `this.Log(String.Format( "Error attmpting to connect to SignalR host [{0}]. The message is: {1}", this._hostUri, ex.ToString()));`
-                `}`
-            `}`
-        `}`
+                try
+                {
+                    await this._hubConnection.Start();
+                    this.Log("Connected to SignalR host");
+                }
+                catch (Exception ex)
+                {
+                    this.Log(String.Format( "Error attmpting to connect to SignalR host [{0}]. The message is: {1}", this._hostUri, ex.ToString()));
+                }
+            }
+        }
 
-        `private void StopHubConnection()`
-        `{`
-            `if(this._hubConnection != null)`
-            `{`
-                `this._hubConnection.Stop();`
-                `this._hubConnection.Dispose();`
-                `this._hubConnection = null;`
-            `}`
-        `}`
+        private void StopHubConnection()
+        {
+            if(this._hubConnection != null)
+            {
+                this._hubConnection.Stop();
+                this._hubConnection.Dispose();
+                this._hubConnection = null;
+            }
+        }
 
-        `public void Log(string message)`
-        `{`
-            `this.Log(message, DateTime.Now);`
-        `}`
+        public void Log(string message)
+        {
+            this.Log(message, DateTime.Now);
+        }
 
-        `public void Log(string message, DateTime time)`
-        `{`
-            `String text = "";`
-            `text = String.Format("\r\n{0} - {1}", time.ToString("yyyy.MM.dd HH:mm:ss.fff"), message);`
+        public void Log(string message, DateTime time)
+        {
+            String text = "";
+            text = String.Format("\r\n{0} - {1}", time.ToString("yyyy.MM.dd HH:mm:ss.fff"), message);
 
-            `// ref: https://stackoverflow.com/questions/142003/cross-thread-operation-not-valid-control-accessed-from-a-thread-other-than-the`
-            `if (this._debug.InvokeRequired)`
-            `{`
-                `this._debug.Invoke(new MethodInvoker(delegate { this._debug.AppendText(text); }));`
-            `}`
-            `else`
-            `{`
-                `this._debug.AppendText(text);`
-            `}`
-        `}`
+            // ref: https://stackoverflow.com/questions/142003/cross-thread-operation-not-valid-control-accessed-from-a-thread-other-than-the
+            if (this._debug.InvokeRequired)
+            {
+                this._debug.Invoke(new MethodInvoker(delegate { this._debug.AppendText(text); }));
+            }
+            else
+            {
+                this._debug.AppendText(text);
+            }
+        }
 
-        `private void _monitor_HeadTracked(object sender, HeadTrackingNotification e)`
-        `{          `
-            `// send the notifcation`
-            `if(this._hubProxy != null)`
-            `{`
-                `this._hubProxy.Invoke("SendHeadTracking", e);`
-            `}`
-            `else`
-            `{`
-                `this.Log("No proxy found!");`
-            `}`
-        `}`
+        private void _monitor_HeadTracked(object sender, HeadTrackingNotification e)
+        {          
+            // send the notifcation
+            if(this._hubProxy != null)
+            {
+                this._hubProxy.Invoke("SendHeadTracking", e);
+            }
+            else
+            {
+                this.Log("No proxy found!");
+            }
+        }
         
-        `private void _run_Click(object sender, EventArgs e)`
-        `{`
-            `this._hubProxy.Invoke("SendHeadTracking", new HeadTrackingNotification() { Person = 1, X = 0.1f, Y = 0.2f, Z = 0.3f  });`
-        `}`
+        private void _run_Click(object sender, EventArgs e)
+        {
+            this._hubProxy.Invoke("SendHeadTracking", new HeadTrackingNotification() { Person = 1, X = 0.1f, Y = 0.2f, Z = 0.3f  });
+        }
 
-        `private void _start_Click(object sender, EventArgs e)`
-        `{`
-            `this.StartServer();`
-            `this.StartHubConnection();`
-            `this.StartMonitor();`
-        `}`
+        private void _start_Click(object sender, EventArgs e)
+        {
+            this.StartServer();
+            this.StartHubConnection();
+            this.StartMonitor();
+        }
 
-        `private void _stop_Click(object sender, EventArgs e)`
-        `{`
-            `this.StopMonitor();`
-            `this.StopHubConnection();`
-            `this.StopServer();`
-        `}`
+        private void _stop_Click(object sender, EventArgs e)
+        {
+            this.StopMonitor();
+            this.StopHubConnection();
+            this.StopServer();
+        }
 
-        `private void Form1_Load(object sender, EventArgs e)`
-        `{`
+        private void Form1_Load(object sender, EventArgs e)
+        {
 
-        `}`
-    `}`
-`}`
+        }
+    }
+}
+```
 
 # The Client
 Now that we have the server up and running firing off events for head tracking items as they occur we need to create a client to consume those events and visualize them on the display.  So, after getting the head tracking service online I was ready to connect Unity client to the SignalR service.  I figured this would be a slam dunk since there are many well defined integration patterns that use the SignalR Nuget client libraries but wait I didn’t account for the fact that Unity uses Mono underneath so no NuGet for me.  Fortunately after a few searches I found the [SignalR client for .NET 2.0 by jenyayel](https://github.com/jenyayel/SignalR.Client.20).  
@@ -229,205 +233,207 @@ To visualize the tracker, I decided to go with a free version of [Houdon’s Eco
 To finish it all up I created a script that instantiates an instance of the SignalR client and exposes several public properties that tie to the head and lights.  I also added a few that allow you to exaggerate the movement of the watcher on the X and Y axis.  This may help in selling the effect a bit more if the movement isn’t pronounced enough.  Another point to remember is that the Kinect can fire events for up to six bodies but in this case, I only wanted to track one.  I decided to accomplish this by only tracking the first person seen by the device and then locking on to another person only if I have not seen my tracking source for a specified interval.  Two seconds seemed to work out well for my scenario but just in case I wanted to change it I made it a configurable variable on the client.  Once the script was ready I attached to an empty object created on the scene and assigned the items in my scene to it.
 
 ##SignalRClient.cs
-`using SignalR.Client._20.Hubs;`
-`using System;`
-`using System.Collections.Generic;`
-`using UnityEngine;`
+```
+using SignalR.Client._20.Hubs;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
  
-`// ref: https://github.com/jenyayel/SignalR.Client.20 `
-`public class SignalRClient : MonoBehaviour {`
-    `private int _floatDirection = 1;`
-    `private HubConnection _hubConnection = null;`
-    `private IHubProxy _proxy = null;`
-    `private string _hubUri = "http://localhost:8080";`
-    `private Dictionary<ulong, Tracker> _tracker = null;`
-    `private ulong _lastTracked = 0;`
-    `public float _movementMultiplier = 1;`
-    `public float _xMultiplier = 1;`
-    `public float _yMultiplier = 1;`
-    `public float _zMultiplier = 1;`
-    `public GameObject _watcher = null;`
-    `public Camera _mainCamera = null;`
-    `public Camera _displayCamera = null;`
-    `public Light _leftEye = null;`
-    `public Light _rightEye = null;`
-    `public int _trackingTime = 2;`
-    `public float _trackerXRotation = 0;`
+// ref: https://github.com/jenyayel/SignalR.Client.20 
+public class SignalRClient : MonoBehaviour {
+    private int _floatDirection = 1;
+    private HubConnection _hubConnection = null;
+    private IHubProxy _proxy = null;
+    private string _hubUri = "http://localhost:8080";
+    private Dictionary<ulong, Tracker> _tracker = null;
+    private ulong _lastTracked = 0;
+    public float _movementMultiplier = 1;
+    public float _xMultiplier = 1;
+    public float _yMultiplier = 1;
+    public float _zMultiplier = 1;
+    public GameObject _watcher = null;
+    public Camera _mainCamera = null;
+    public Camera _displayCamera = null;
+    public Light _leftEye = null;
+    public Light _rightEye = null;
+    public int _trackingTime = 2;
+    public float _trackerXRotation = 0;
 
-    `// Use this for initialization`
-    `void Start () {`
+    // Use this for initialization
+    void Start () {
 
 
-        `try`
-        `{`
-            `Log("Starting");`
+        try
+        {
+            Log("Starting");
 
-            `this._hubConnection = new HubConnection(this._hubUri);`
-            `this._proxy = this._hubConnection.CreateProxy("BodyHub");`
+            this._hubConnection = new HubConnection(this._hubUri);
+            this._proxy = this._hubConnection.CreateProxy("BodyHub");
 
-            `this._proxy.Subscribe("headTracked").Data += SignalRClient_Data;`
+            this._proxy.Subscribe("headTracked").Data += SignalRClient_Data;
 
-            `this._hubConnection.Start();`
+            this._hubConnection.Start();
 
-            `this._mainCamera.enabled = false;`
-            `this._displayCamera.enabled = true;`
+            this._mainCamera.enabled = false;
+            this._displayCamera.enabled = true;
 
-            `Log("Started");`
-        `}`
-        `catch (Exception ex)`
-        `{`
-            `Log(ex.ToString());`
-        `}`
-	`}`
+            Log("Started");
+        }
+        catch (Exception ex)
+        {
+            Log(ex.ToString());
+        }
+	}
 
-    `private void SignalRClient_Data(object[] obj)`
-    `{`
-        `try`
-        `{`
+    private void SignalRClient_Data(object[] obj)
+    {
+        try
+        {
 
-            `HeadTrackingMsg msg = null;`
-            `string json = String.Empty;`
+            HeadTrackingMsg msg = null;
+            string json = String.Empty;
             
-            `json = obj[0].ToString();            `
-            `msg = JsonUtility.FromJson<HeadTrackingMsg>(json);`
+            json = obj[0].ToString();            
+            msg = JsonUtility.FromJson<HeadTrackingMsg>(json);
 
-            `// store the tracking messages     `
-            `if (this.HeadTracker.ContainsKey(msg.Person))`
-            `{`
-                `this.HeadTracker[msg.Person].person = msg;`
-                `this.HeadTracker[msg.Person].time = DateTime.Now;`
-            `}`
-            `else`
-            `{`
-                `this.HeadTracker[msg.Person] = new Tracker() { person = msg, time = DateTime.Now, item = null, tracked = DateTime.Now };`
-            `}`
-        `}catch(Exception ex)`
-        `{`
-            `Debug.LogError(ex.ToString());`
-        `}`
-    `}`
+            // store the tracking messages     
+            if (this.HeadTracker.ContainsKey(msg.Person))
+            {
+                this.HeadTracker[msg.Person].person = msg;
+                this.HeadTracker[msg.Person].time = DateTime.Now;
+            }
+            else
+            {
+                this.HeadTracker[msg.Person] = new Tracker() { person = msg, time = DateTime.Now, item = null, tracked = DateTime.Now };
+            }
+        }catch(Exception ex)
+        {
+            Debug.LogError(ex.ToString());
+        }
+    }
 
-    `// Update is called once per frame`
-    `void Update () {`
-        `List<ulong> oldKeys = new List<ulong>();`
-        `ulong trackingid = 0;`
-        `//List<ulong> keys = new List<ulong>();`
-        `DateTime firstTracked = DateTime.MaxValue;`
+    // Update is called once per frame
+    void Update () {
+        List<ulong> oldKeys = new List<ulong>();
+        ulong trackingid = 0;
+        //List<ulong> keys = new List<ulong>();
+        DateTime firstTracked = DateTime.MaxValue;
 
-        `// remove people we havent seen within the tracking interva`
-        `foreach(ulong key in this.HeadTracker.Keys)`
-        `{`
-            `if(DateTime.Now.Subtract(this.HeadTracker[key].time).TotalSeconds > this._trackingTime)`
-            `{`
-                `oldKeys.Add(key);`
-                `GameManager.Destroy(this.HeadTracker[key].item);`
-                `//this.HeadTracker.Remove(key);                `
-            `}`
-        `}`
+        // remove people we havent seen within the tracking interva
+        foreach(ulong key in this.HeadTracker.Keys)
+        {
+            if(DateTime.Now.Subtract(this.HeadTracker[key].time).TotalSeconds > this._trackingTime)
+            {
+                oldKeys.Add(key);
+                GameManager.Destroy(this.HeadTracker[key].item);
+                //this.HeadTracker.Remove(key);                
+            }
+        }
 
-        `foreach(ulong k in oldKeys)`
-        `{`
-            `Log(String.Format("Removing: {0})", k));`
-            `this.HeadTracker.Remove(k);`
-        `}`
+        foreach(ulong k in oldKeys)
+        {
+            Log(String.Format("Removing: {0})", k));
+            this.HeadTracker.Remove(k);
+        }
 
-        `// update the people`
-        `foreach (Tracker tracker in this.HeadTracker.Values)`
-        `{`
-            `if(tracker.tracked < firstTracked)`
-            `{`
-                `firstTracked = tracker.tracked;`
-                `trackingid = tracker.person.Person;`
-            `}`
+        // update the people
+        foreach (Tracker tracker in this.HeadTracker.Values)
+        {
+            if(tracker.tracked < firstTracked)
+            {
+                firstTracked = tracker.tracked;
+                trackingid = tracker.person.Person;
+            }
             
-            `if (tracker.item == null)`
-            `{`
-                `tracker.item = GameObject.CreatePrimitive(PrimitiveType.Sphere);`
-            `}`
+            if (tracker.item == null)
+            {
+                tracker.item = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            }
 
-            `// set the location attributes`
-            `tracker.item.transform.position = this._movementMultiplier *  (new Vector3(tracker.person.X * this._xMultiplier, tracker.person.Y * this._yMultiplier, tracker.person.Z * this._zMultiplier));           `
-        `}`
+            // set the location attributes
+            tracker.item.transform.position = this._movementMultiplier *  (new Vector3(tracker.person.X * this._xMultiplier, tracker.person.Y * this._yMultiplier, tracker.person.Z * this._zMultiplier));           
+        }
         
-        `if (trackingid > 0 && this._watcher != null)`
-        `{`
-            `Transform target = this.HeadTracker[trackingid].item.transform;`
-            `Vector3 tVector = new Vector3(target.position.x * -1f, target.position.y, target.position.z);`
+        if (trackingid > 0 && this._watcher != null)
+        {
+            Transform target = this.HeadTracker[trackingid].item.transform;
+            Vector3 tVector = new Vector3(target.position.x * -1f, target.position.y, target.position.z);
             
-            `this._leftEye.gameObject.SetActive(true);`
-            `this._rightEye.gameObject.SetActive(true);`
-            `this._watcher.transform.LookAt(tVector);`
+            this._leftEye.gameObject.SetActive(true);
+            this._rightEye.gameObject.SetActive(true);
+            this._watcher.transform.LookAt(tVector);
 
-            `Log(String.Format("Tracking: [{0}]: {1}, {2}, {3}", new object[] { this.HeadTracker[trackingid].person, tVector.x, tVector.y, tVector.z }));`
-        `}`
-        `else`
-        `{`
-            `this._leftEye.gameObject.SetActive(false);`
-            `this._rightEye.gameObject.SetActive(false);`
+            Log(String.Format("Tracking: [{0}]: {1}, {2}, {3}", new object[] { this.HeadTracker[trackingid].person, tVector.x, tVector.y, tVector.z }));
+        }
+        else
+        {
+            this._leftEye.gameObject.SetActive(false);
+            this._rightEye.gameObject.SetActive(false);
 
-            `// bouncing head`
-            `if (this._watcher.transform.position.y > .4f)`
-            `{`
-                `this._floatDirection = -1;`
-            `}`
-            `else if (this._watcher.transform.position.y < -.4f)`
-            `{`
-                `this._floatDirection = 1;`
-            `}`
+            // bouncing head
+            if (this._watcher.transform.position.y > .4f)
+            {
+                this._floatDirection = -1;
+            }
+            else if (this._watcher.transform.position.y < -.4f)
+            {
+                this._floatDirection = 1;
+            }
 
-            `this._watcher.transform.position = new Vector3(this._watcher.transform.position.x, this._watcher.transform.position.y + (float)(this._floatDirection * .005), this._watcher.transform.position.z);`
-        `}`
+            this._watcher.transform.position = new Vector3(this._watcher.transform.position.x, this._watcher.transform.position.y + (float)(this._floatDirection * .005), this._watcher.transform.position.z);
+        }
 
         
         
             
        
         
-    `}`
+    }
 
-    `public static void Log(string message)`
-    `{`
-        `Log(message, DateTime.Now);`
-    `}`
+    public static void Log(string message)
+    {
+        Log(message, DateTime.Now);
+    }
 
-    `public static void Log(string message, DateTime time)`
-    `{`
-        `string text = String.Format("{0}: {1}", time.ToString("yyyy.MM.dd HH:mm:ss.fff"), message);`
-        `Debug.Log(text);`
-    `}`
+    public static void Log(string message, DateTime time)
+    {
+        string text = String.Format("{0}: {1}", time.ToString("yyyy.MM.dd HH:mm:ss.fff"), message);
+        Debug.Log(text);
+    }
 
-    `internal Dictionary<ulong, Tracker> HeadTracker`
-    `{`
-        `get`
-        `{`
-            `lock(this)`
-            `{`
-                `if(this._tracker == null)`
-                `{`
-                    `this._tracker = new Dictionary<ulong, Tracker>();`
-                `}`
-            `}`
+    internal Dictionary<ulong, Tracker> HeadTracker
+    {
+        get
+        {
+            lock(this)
+            {
+                if(this._tracker == null)
+                {
+                    this._tracker = new Dictionary<ulong, Tracker>();
+                }
+            }
 
-            `return this._tracker;`
-        `}`
-    `}`
-`}`
+            return this._tracker;
+        }
+    }
+}
 
-`[System.Serializable]`
-`internal class HeadTrackingMsg`
-`{`
-    `public ulong Person;`
-    `public float X;`
-    `public float Y;`
-    `public float Z;`
-`}`
+[System.Serializable]
+internal class HeadTrackingMsg
+{
+    public ulong Person;
+    public float X;
+    public float Y;
+    public float Z;
+}
 
-`internal class Tracker`
-`{`
-    `public DateTime tracked;`
-    `public DateTime time;`
-    `public GameObject item;`
-    `public HeadTrackingMsg person;`
-`}`
+internal class Tracker
+{
+    public DateTime tracked;
+    public DateTime time;
+    public GameObject item;
+    public HeadTrackingMsg person;
+}
+```
 
 To get everything up and running first you need to start the notification service via the Windows form app.  Once you see the service has started fire up your unity application in full screen mode on your projector.  Then strategically place your Kinect senor underneath your display and you’re ready to go.  As people start to walk by the watcher will go into alert mode and follow them as they pass the display.  There are a loads of additional options you could add to change and or enhance the project such as setting some ghastly animations in the background or having multiple 3d models interact with the person passing the display.  So, feel free to grab the source code and make a creepy window display of your own.
