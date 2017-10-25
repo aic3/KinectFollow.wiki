@@ -12,7 +12,7 @@ With this goal in mid I started conceptually piece together a solution that woul
 If I were building a production environment to consume and broadcast these events on a larger scale I would separate my Kinect detection ad SignalR management layers into different projects.  But since this is just for me to play around with for a weekend or so I decided to keep them in the same project, so don’t judge me.  Or if it makes you feel better go ahead and judge I don’t care.  Step one was to build my monitor class and have it fire off a delegate function when we found the head tracking joint in the BodyFrame stream.  Then, I decided to pass a HeadTrackingNotification as a parameter to the delegate function to allow anything subscribed to it to receive the notification when we detected a person.   
 
 ## HeadTrackingNotification.cs
-        `namespace KinectMonitor.Services
+`        namespace KinectMonitor.Services
         {
             public class HeadTrackingNotification
             {
@@ -21,7 +21,8 @@ If I were building a production environment to consume and broadcast these event
                 public float Y { get; set; }
                 public float Z { get; set; }
             }
-        }`
+        }
+`
 
 
 
