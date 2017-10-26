@@ -1,3 +1,6 @@
+# No More Kinect
+Talk about timing. Right as I was wrapping this up Microsoft announced that they are going to stop manufacturing the Kinect [https://gamerant.com/microsoft-kinect-production/](https://gamerant.com/microsoft-kinect-production/).  I think the device had a lot of potential but I can see why they made the decision. 
+
 # Summary
 A few years ago, a colleague of mine setup a pretty nice [AtmosFX](https://atmosfx.com/) display in his front window for Halloween.  The setup consisted of a digital projector projecting onto a screen placed in front of the window.  Once you have the system in place you are treated with the illusion of holograms or ghost floating in your window.  
 
